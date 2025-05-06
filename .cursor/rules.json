@@ -1,0 +1,160 @@
+{
+    "version": "1.0",
+    "project": {
+      "name": "Rails 8.0.2 Project",
+      "description": "Ruby on Rails 8.0.2 project using Ruby 3.3.0"
+    },
+    "language": {
+      "name": "ruby",
+      "version": "3.3.0"
+    },
+    "frameworks": [
+      {
+        "name": "rails",
+        "version": "8.0.2"
+      }
+    ],
+    "recommendations": {
+      "code_style": {
+        "ruby": {
+          "line_length": 120,
+          "indentation": 2,
+          "quote_style": "single",
+          "hash_syntax": "ruby19",
+          "trailing_commas": true
+        }
+      },
+      "patterns": {
+        "models": {
+          "associations": "Define associations at the top of the model class",
+          "validations": "Place validations after associations",
+          "scopes": "Define scopes after validations",
+          "callbacks": "Define callbacks after scopes",
+          "class_methods": "Define class methods using a class << self block"
+        },
+        "controllers": {
+          "actions": "Follow REST convention (index, show, new, create, edit, update, destroy)",
+          "strong_params": "Use strong parameters for mass assignment protection",
+          "before_actions": "Group before_action filters at the top of the controller"
+        },
+        "testing": {
+          "framework": "Use RSpec or Minitest as per project convention",
+          "fixtures": "Use factories or fixtures for test data",
+          "coverage": "Aim for high test coverage, especially for models and services"
+        }
+      },
+      "naming": {
+        "variables": "Use snake_case for variable names",
+        "classes": "Use CamelCase for class names",
+        "methods": "Use snake_case for method names"
+      },
+      "file_structure": {
+        "models": "app/models/*.rb",
+        "controllers": "app/controllers/**/*.rb",
+        "views": "app/views/**/*.erb",
+        "helpers": "app/helpers/*.rb",
+        "services": "app/services/**/*.rb",
+        "workers": "app/workers/**/*.rb",
+        "tests": "test/**/*.rb or spec/**/*.rb"
+      }
+    },
+    "linters": {
+      "rubocop": {
+        "enabled": true,
+        "rules": {
+          "Layout/LineLength": {
+            "Max": 120
+          },
+          "Style/StringLiterals": {
+            "EnforcedStyle": "single_quotes"
+          },
+          "Style/Documentation": {
+            "Enabled": true
+          },
+          "Style/FrozenStringLiteralComment": {
+            "Enabled": true
+          }
+        }
+      }
+    },
+    "autocompletion": {
+      "rails": {
+        "model": {
+          "methods": ["has_many", "belongs_to", "has_one", "has_and_belongs_to_many", "validates", "scope", "before_save", "after_create", "enum"]
+        },
+        "controller": {
+          "methods": ["before_action", "respond_to", "render", "redirect_to", "params", "permit"]
+        },
+        "view": {
+          "helpers": ["form_with", "link_to", "button_to", "render", "content_tag", "image_tag"]
+        }
+      }
+    },
+    "ai_assistance": {
+      "code_generation": {
+        "preferences": {
+          "test_framework": "rspec",
+          "orm": "active_record",
+          "template_engine": "erb",
+          "css_framework": "tailwind",
+          "javascript_framework": "stimulus"
+        }
+      },
+      "documentation": {
+        "style": "YARD",
+        "required_for": ["methods", "classes", "modules"]
+      }
+    },
+    "ci_integration": {
+      "recommended_workflows": [
+        {
+          "name": "Ruby Tests",
+          "triggers": ["push", "pull_request"],
+          "steps": [
+            "Setup Ruby 3.3.0",
+            "Bundle Install",
+            "Run Tests",
+            "Run Linters"
+          ]
+        }
+      ]
+    },
+    "dependencies": {
+      "recommended": {
+        "development": [
+          "rspec-rails",
+          "factory_bot_rails",
+          "faker",
+          "rubocop",
+          "rubocop-rails",
+          "rubocop-rspec",
+          "pry-byebug",
+          "brakeman"
+        ],
+        "production": [
+          "puma",
+          "pg",
+          "sidekiq",
+          "redis"
+        ]
+      }
+    },
+    "rails_specific": {
+      "zeitwerk_mode": true,
+      "active_record": {
+        "schema_format": "ruby",
+        "migrations": "use timestamps in filenames"
+      },
+      "actioncable": {
+        "use_for": ["real-time features", "notifications"]
+      },
+      "turbo": {
+        "enabled": true,
+        "recommendations": "Use Turbo Frames and Turbo Streams for enhanced UX"
+      },
+      "stimulus": {
+        "enabled": true,
+        "recommendations": "Use Stimulus controllers for interactive behavior"
+      }
+    }
+  }
