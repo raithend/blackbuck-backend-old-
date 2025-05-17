@@ -10,10 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_04_28_080114) do
+ActiveRecord::Schema[8.0].define(version: 2025_04_28_094814) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+
   create_table "users", force: :cascade do |t|
-    t.string "account_id", null: false
     t.string "uuid", null: false
+    t.string "account_id", null: false
     t.string "username", null: false
     t.string "avatar_url"
     t.string "header_url"

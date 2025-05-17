@@ -1,3 +1,25 @@
+# == Schema Information
+#
+# Table name: users
+#
+#  id         :integer          not null, primary key
+#  uuid       :string           not null
+#  account_id :string           not null
+#  username   :string           not null
+#  avatar_url :string
+#  header_url :string
+#  bio        :text
+#  activated  :boolean          default(FALSE), not null
+#  admin      :boolean          default(FALSE), not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
+# Indexes
+#
+#  index_users_on_uuid  (uuid)
+#
+
+
 class User < ApplicationRecord
   # has_many :posts, dependent: :destroy
   # has_many :likes, dependent: :destroy

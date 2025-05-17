@@ -1,8 +1,8 @@
 class CreateUsers < ActiveRecord::Migration[8.0]
   def change
     create_table :users do |t|
-      t.string :account_id, null: false
       t.string :uuid, null: false
+      t.string :account_id, null: false
       t.string :username, null: false
       t.string :avatar_url
       t.string :header_url
@@ -12,8 +12,8 @@ class CreateUsers < ActiveRecord::Migration[8.0]
 
       t.timestamps
 
-      t.index :account_id, unique: true
       t.index :uuid, unique: true
+      t.index :account_id, unique: true
     end
   end
 end
