@@ -5,7 +5,7 @@ Rails.application.routes.draw do
       get '/sessions', to: 'sessions#index'
       post '/login', to: 'sessions#create'
       delete '/logout', to: 'sessions#destroy'
-      resources :users do
+      resources :users, param: :account_id do
         member do
           get :followees, :followers
           post '/follow', to: 'follow_users#create'
@@ -23,9 +23,15 @@ Rails.application.routes.draw do
           # delete 'comments', to: 'comments#destroy'
         end
       end
-      resources :users, only: %i[index show]
+      resources :users, only: %i[index show], param: :account_id
       resources :account_activations, only: [:edit]
       resources :posts, only: %i[index show create destroy]
+      resources :classifications, only: [:index, :show, :create, :update, :destroy], param: :name do
+        collection do
+          get :check_relationship
+          get :wikipedia_classification
+        end
+      end
     end
   end
 end
