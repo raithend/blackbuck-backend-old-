@@ -31,6 +31,12 @@ class ApplicationController < ActionController::API
     !!current_user
   end
 
+  def logged_in_user
+    unless logged_in?
+      render json: { error: '認証が必要です' }, status: :unauthorized
+    end
+  end
+
   def log_in(user)
     session[:user_id] = user.id
   end
