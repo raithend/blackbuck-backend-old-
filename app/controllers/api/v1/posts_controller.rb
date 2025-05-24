@@ -56,8 +56,8 @@ module Api
         
         # 複数の画像URLを処理
         if params[:image_urls].present?
-          params[:image_urls].each do |image_url|
-            @post.post_images.build(image_url: image_url)
+          params[:image_urls].each do |url|
+            @post.post_images.build(url: url)
           end
         end
 

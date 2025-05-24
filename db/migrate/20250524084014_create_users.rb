@@ -3,7 +3,7 @@ class CreateUsers < ActiveRecord::Migration[8.0]
     create_table :users do |t|
       t.string :uuid, null: false
       t.string :account_id, null: false
-      t.string :username, null: false
+      t.string :name, null: false
       t.string :avatar_url
       t.string :header_url
       t.string :bio

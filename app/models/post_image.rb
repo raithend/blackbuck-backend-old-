@@ -3,7 +3,7 @@
 # Table name: post_images
 #
 #  id         :integer          not null, primary key
-#  image_url  :string
+#  url        :string           not null
 #  post_id    :integer          not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
@@ -16,5 +16,5 @@
 class PostImage < ApplicationRecord
   belongs_to :post
 
-  validates :image_url, presence: true
+  validates :url, presence: true
 end

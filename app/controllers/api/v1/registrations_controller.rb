@@ -25,7 +25,7 @@ module Api
               id: user.id,
               uuid: user.uuid,
               account_id: user.account_id,
-              username: user.username
+              name: user.name
             }
           }, status: :created
         else
@@ -36,7 +36,7 @@ module Api
       private
 
       def user_params
-        params.require(:registration).permit(:uuid, :account_id, :username)
+        params.require(:registration).permit(:uuid, :account_id, :name)
       end
     end
   end

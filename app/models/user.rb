@@ -5,7 +5,7 @@
 #  id         :integer          not null, primary key
 #  uuid       :string           not null
 #  account_id :string           not null
-#  username   :string           not null
+#  name   :string           not null
 #  avatar_url :string
 #  header_url :string
 #  bio        :text
@@ -34,7 +34,7 @@ class User < ApplicationRecord
 
   validates :account_id, presence: true, uniqueness: true
   validates :uuid, presence: true, uniqueness: true
-  validates :username, presence: true
+  validates :name, presence: true
 
 
   # def self.new_token

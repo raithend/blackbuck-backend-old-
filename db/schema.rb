@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_05_24_000001) do
+ActiveRecord::Schema[8.0].define(version: 2025_05_24_085100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -19,8 +19,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_24_000001) do
     t.string "scientific_name", null: false, comment: "主要な学名"
     t.text "phylogenetic_tree_file", comment: "系統樹のYAMLデータ"
     t.text "habitat_file", comment: "生息地情報のYAMLデータ"
-    t.json "taxonomic_hierarchy", comment: "分類階層構造（ドメインから綱まで）"
-    t.json "subclassifications", comment: "下位分類の情報"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_classifications_on_name", unique: true, comment: "主要な分類名の一意性を保証"
@@ -28,7 +26,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_24_000001) do
   end
 
   create_table "post_images", force: :cascade do |t|
-    t.string "image_url"
+    t.string "url", null: false
     t.bigint "post_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -58,7 +56,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_24_000001) do
   create_table "users", force: :cascade do |t|
     t.string "uuid", null: false
     t.string "account_id", null: false
-    t.string "username", null: false
+    t.string "name", null: false
     t.string "avatar_url"
     t.string "header_url"
     t.string "bio"

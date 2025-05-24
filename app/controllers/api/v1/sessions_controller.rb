@@ -6,7 +6,7 @@ module Api
           render json: {
             id: current_user.id,
             account_id: current_user.account_id,
-            username: current_user.username
+            name: current_user.name
           }, status: :ok
         else
           render json: { error: '認証が必要です' }, status: :unauthorized
@@ -27,7 +27,7 @@ module Api
                 user: {
                   id: user.id,
                   account_id: user.account_id,
-                  username: user.username
+                  name: user.name
                 }
               }, status: :ok
             else
