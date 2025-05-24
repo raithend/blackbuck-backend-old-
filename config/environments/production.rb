@@ -22,6 +22,9 @@ Rails.application.configure do
   config.assets.compile = true
   config.assets.digest = true
 
+  config.action_cable.url = ENV['FRONTEND_URL'] + "/cable"
+  config.action_cable.allowed_request_origins = [ENV['FRONTEND_URL']]
+
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
