@@ -75,6 +75,7 @@ module Api
                       updated_at: post.updated_at,
                       user: {
                         id: post.user.id,
+                        account_id: post.user.account_id,
                         name: post.user.name,
                         avatar_url: post.user.avatar_url
                       },
