@@ -40,13 +40,10 @@ module Api
             }.to_json
           )
 
-          Rails.logger.debug "Claude API Response: #{response.body}"
-
           if response.success?
             # Claudeのレスポンスから配列を抽出
             begin
               result = JSON.parse(response.body)
-              Rails.logger.debug "Parsed Result: #{result.inspect}"
               
               if result['content'].nil? || result['content'][0].nil? || result['content'][0]['text'].nil?
                 render json: { error: 'Claude APIからのレスポンスの形式が不正です' }, status: :internal_server_error
@@ -60,7 +57,6 @@ module Api
                 array_str = $1
                 # カンマで分割して配列に変換
                 matched_classifications = array_str.split(',').map { |s| s.strip.gsub(/^"|"$/, '') }
-                Rails.logger.debug "Matched Classifications: #{matched_classifications.inspect}"
                 
                 # マッチした分類名に関連する投稿を取得
                 posts = Post.where(classification: matched_classifications)
@@ -76,9 +72,11 @@ module Api
                       location: post.location,
                       classification: post.classification,
                       created_at: post.created_at,
+                      updated_at: post.updated_at,
                       user: {
                         id: post.user.id,
-                        name: post.user.name
+                        name: post.user.name,
+                        avatar_url: post.user.avatar_url
                       },
                       post_images: post.post_images.map { |image| 
                         {
@@ -97,7 +95,6 @@ module Api
                 return
               end
             rescue JSON::ParserError => e
-              Rails.logger.error "JSON Parse Error: #{e.message}"
               render json: { error: 'Claude APIからのレスポンスの解析に失敗しました' }, status: :internal_server_error
               return
             end
@@ -114,12 +111,10 @@ module Api
               'Claude APIからのレスポンスの取得に失敗しました'
             end
 
-            Rails.logger.error "Claude API Error: #{response.code} - #{response.body}"
             render json: { error: error_message }, status: :service_unavailable
             return
           end
         rescue => e
-          Rails.logger.error "Unexpected Error: #{e.message}\n#{e.backtrace.join("\n")}"
           render json: { error: '予期せぬエラーが発生しました' }, status: :internal_server_error
           return
         end
