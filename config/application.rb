@@ -12,6 +12,9 @@ module BlackbuckBackend
     config.load_defaults 8.0
     config.assets.enabled = true
 
+    # Active Jobの設定
+    config.active_job.queue_adapter = :async
+
     config.frontend_url = ENV['FRONTEND_URL']
 
     config.middleware.use ActionDispatch::Cookies

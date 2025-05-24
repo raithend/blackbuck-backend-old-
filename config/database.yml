@@ -8,11 +8,20 @@ default: &default
 development:
   <<: *default
   database: blackbuck-db_development
+  queue:
+    adapter: postgresql
+    url: <%= ENV['DATABASE_URL'] %>
 
 test:
   <<: *default
   database: blackbuck-db_test
+  queue:
+    adapter: postgresql
+    url: <%= ENV['DATABASE_URL'] %>
 
 production:
   <<: *default
   database: blackbuck-db_production
+  queue:
+    adapter: postgresql
+    url: <%= ENV['DATABASE_URL'] %>
