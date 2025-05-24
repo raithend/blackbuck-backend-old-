@@ -17,7 +17,15 @@ module Api
 
         # ユーザーの作成
         user = User.new(user_params)
-        
+        if user.save
+          # ログイン処理を追加
+          session = user.sessions.create!(
+            token: SecureRandom.hex(32),
+            expires_at: 30.days.from_now
+          )
+          log_in(user)
+        end
+
         if user.save
           render json: {
             message: 'ユーザー登録が完了しました',
