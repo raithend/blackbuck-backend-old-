@@ -11,6 +11,8 @@ module BlackbuckBackend
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.0
 
+    config.frontend_url = ENV['FRONTEND_URL']
+
     config.middleware.use ActionDispatch::Cookies
     config.middleware.use ActionDispatch::Session::CookieStore
 
