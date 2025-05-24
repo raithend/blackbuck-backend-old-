@@ -7,8 +7,6 @@
 #  scientific_name        :string           not null
 #  phylogenetic_tree_file :text
 #  habitat_file           :text
-#  taxonomic_hierarchy    :json
-#  subclassifications     :json
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #
@@ -74,76 +72,6 @@ class Classification < ApplicationRecord
         synonyms.destroy_all
         if col_data[:synonyms]
           col_data[:synonyms].each do |synonym|
-            synonyms.create!(
-              name: synonym[:name],
-              name_type: synonym[:type]
-            )
-          end
-        end
-        true
-      else
-        false
-      end
-    end
-  end
-
-  # 分類階層構造の取得メソッド
-  def self.create_from_wikipedia(name)
-    Rails.logger.info("Creating classification from Wikipedia for: #{name}")
-    wiki_data = WikipediaService.fetch_classification(name)
-    binding.pry
-    Rails.logger.info("Wikipedia data: #{wiki_data.inspect}")
-
-    return nil if wiki_data[:error]
-
-    ActiveRecord::Base.transaction do
-      classification = new(
-        name: name,
-        scientific_name: wiki_data[:scientific_name],
-        taxonomic_hierarchy: wiki_data[:taxonomic_hierarchy],
-        subclassifications: wiki_data[:subclassifications]
-      )
-
-      if classification.save
-        Rails.logger.info("Classification saved successfully")
-        # シノニムの作成
-        if wiki_data[:synonyms]
-          wiki_data[:synonyms].each do |synonym|
-            classification.synonyms.create!(
-              name: synonym[:name],
-              name_type: synonym[:type]
-            )
-          end
-          Rails.logger.info("Created #{wiki_data[:synonyms].size} synonyms")
-        end
-        classification
-      else
-        Rails.logger.error("Failed to save classification: #{classification.errors.full_messages.join(', ')}")
-        nil
-      end
-    end
-  rescue => e
-    Rails.logger.error("Error creating classification from Wikipedia: #{e.message}")
-    Rails.logger.error(e.backtrace.join("\n"))
-    nil
-  end
-
-  # 分類階層構造の更新メソッド
-  def update_from_wikipedia
-    wiki_data = WikipediaService.fetch_classification(name)
-    return false if wiki_data[:error]
-
-    ActiveRecord::Base.transaction do
-      # 基本情報の更新
-      if update(
-        scientific_name: wiki_data[:scientific_name],
-        taxonomic_hierarchy: wiki_data[:taxonomic_hierarchy],
-        subclassifications: wiki_data[:subclassifications]
-      )
-        # シノニムの更新
-        synonyms.destroy_all
-        if wiki_data[:synonyms]
-          wiki_data[:synonyms].each do |synonym|
             synonyms.create!(
               name: synonym[:name],
               name_type: synonym[:type]
