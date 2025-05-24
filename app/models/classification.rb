@@ -2,20 +2,20 @@
 #
 # Table name: classifications
 #
-#  id                      :integer          not null, primary key
-#  primary_name            :string           not null
-#  primary_scientific_name :string           not null
-#  phylogenetic_tree_file  :text
-#  habitat_file            :text
-#  taxonomic_hierarchy     :json
-#  subclassifications      :json
-#  created_at              :datetime         not null
-#  updated_at              :datetime         not null
+#  id                     :integer          not null, primary key
+#  name                   :string           not null
+#  scientific_name        :string           not null
+#  phylogenetic_tree_file :text
+#  habitat_file           :text
+#  taxonomic_hierarchy    :json
+#  subclassifications     :json
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
 #
 # Indexes
 #
-#  index_classifications_on_primary_name             (primary_name) UNIQUE
-#  index_classifications_on_primary_scientific_name  (primary_scientific_name)
+#  index_classifications_on_name             (name) UNIQUE
+#  index_classifications_on_scientific_name  (scientific_name)
 #
 
 class Classification < ApplicationRecord
@@ -24,100 +24,136 @@ class Classification < ApplicationRecord
   validates :scientific_name, presence: true
 
   # アソシエーション
-  has_many :classification_taxonomies, dependent: :destroy
-  has_many :taxonomic_ranks, through: :classification_taxonomies
-  has_many :subclassifications, dependent: :destroy
-
-  # 分類階層構造をJSONとして保存
-  serialize :taxonomic_hierarchy, JSON
-  serialize :subclassifications, JSON
+  has_many :synonyms
 
   # 分類階層構造の取得メソッド
-  def self.create_from_wikipedia(name)
-    wikipedia_data = WikipediaService.fetch_classification(name)
-    return nil if wikipedia_data[:error]
+  def self.create_from_catalogue_of_life(name)
+    Rails.logger.info("Creating classification from Catalogue of Life for: #{name}")
+    col_data = CatalogueOfLifeService.fetch_classification(name)
+    Rails.logger.info("Catalogue of Life data: #{col_data.inspect}")
+
+    return nil if col_data[:error]
 
     ActiveRecord::Base.transaction do
-      classification = create(
+      classification = new(
         name: name,
-        scientific_name: wikipedia_data['綱']&.dig(:scientific_name)
+        scientific_name: col_data[:scientific_name]
       )
 
-      # 分類階層構造の作成
-      wikipedia_data.each do |rank, data|
-        next if rank == '下位分類'
-        
-        taxonomic_rank = TaxonomicRank.find_or_create_by!(
-          name: rank,
-          scientific_name: rank,
-          rank_order: get_rank_order(rank),
-          is_required: is_required_rank?(rank)
-        )
-
-        classification.classification_taxonomies.create!(
-          taxonomic_rank: taxonomic_rank,
-          japanese_name: data[:japanese_name],
-          scientific_name: data[:scientific_name]
-        )
-      end
-
-      # 下位分類の作成
-      if wikipedia_data['下位分類']
-        wikipedia_data['下位分類'].each_with_index do |data, index|
-          classification.subclassifications.create!(
-            japanese_name: data[:japanese_name],
-            scientific_name: data[:scientific_name],
-            order: index
-          )
+      if classification.save
+        Rails.logger.info("Classification saved successfully")
+        # シノニムの作成
+        if col_data[:synonyms]
+          col_data[:synonyms].each do |synonym|
+            classification.synonyms.create!(
+              name: synonym[:name],
+              name_type: synonym[:type]
+            )
+          end
+          Rails.logger.info("Created #{col_data[:synonyms].size} synonyms")
         end
+        classification
+      else
+        Rails.logger.error("Failed to save classification: #{classification.errors.full_messages.join(', ')}")
+        nil
       end
-
-      classification
     end
   end
 
   # 分類階層構造の更新メソッド
-  def update_from_wikipedia
-    wikipedia_data = WikipediaService.fetch_classification(name)
-    return false if wikipedia_data[:error]
+  def update_from_catalogue_of_life
+    col_data = CatalogueOfLifeService.fetch_classification(name)
+    return false if col_data[:error]
 
-    # 分類階層構造の更新
-    hierarchy = {}
-    wikipedia_data.each do |rank, data|
-      next if rank == '下位分類'
-      hierarchy[rank] = {
-        japanese_name: data[:japanese_name],
-        scientific_name: data[:scientific_name]
-      }
+    ActiveRecord::Base.transaction do
+      # 基本情報の更新
+      if update(
+        scientific_name: col_data[:scientific_name]
+      )
+        # シノニムの更新
+        synonyms.destroy_all
+        if col_data[:synonyms]
+          col_data[:synonyms].each do |synonym|
+            synonyms.create!(
+              name: synonym[:name],
+              name_type: synonym[:type]
+            )
+          end
+        end
+        true
+      else
+        false
+      end
     end
-
-    # 下位分類の更新
-    subclassifications = wikipedia_data['下位分類'] ? [wikipedia_data['下位分類']] : []
-
-    update(
-      scientific_name: wikipedia_data['綱']&.dig(:scientific_name),
-      taxonomic_hierarchy: hierarchy,
-      subclassifications: subclassifications
-    )
   end
 
-  private
+  # 分類階層構造の取得メソッド
+  def self.create_from_wikipedia(name)
+    Rails.logger.info("Creating classification from Wikipedia for: #{name}")
+    wiki_data = WikipediaService.fetch_classification(name)
+    binding.pry
+    Rails.logger.info("Wikipedia data: #{wiki_data.inspect}")
 
-  def self.get_rank_order(rank)
-    {
-      'ドメイン' => 1,
-      '界' => 2,
-      '門' => 3,
-      '亜門' => 4,
-      '綱' => 5,
-      '目' => 6,
-      '科' => 7,
-      '属' => 8,
-      '種' => 9
-    }[rank] || 99
+    return nil if wiki_data[:error]
+
+    ActiveRecord::Base.transaction do
+      classification = new(
+        name: name,
+        scientific_name: wiki_data[:scientific_name],
+        taxonomic_hierarchy: wiki_data[:taxonomic_hierarchy],
+        subclassifications: wiki_data[:subclassifications]
+      )
+
+      if classification.save
+        Rails.logger.info("Classification saved successfully")
+        # シノニムの作成
+        if wiki_data[:synonyms]
+          wiki_data[:synonyms].each do |synonym|
+            classification.synonyms.create!(
+              name: synonym[:name],
+              name_type: synonym[:type]
+            )
+          end
+          Rails.logger.info("Created #{wiki_data[:synonyms].size} synonyms")
+        end
+        classification
+      else
+        Rails.logger.error("Failed to save classification: #{classification.errors.full_messages.join(', ')}")
+        nil
+      end
+    end
+  rescue => e
+    Rails.logger.error("Error creating classification from Wikipedia: #{e.message}")
+    Rails.logger.error(e.backtrace.join("\n"))
+    nil
   end
 
-  def self.is_required_rank?(rank)
-    ['界', '門', '綱'].include?(rank)
+  # 分類階層構造の更新メソッド
+  def update_from_wikipedia
+    wiki_data = WikipediaService.fetch_classification(name)
+    return false if wiki_data[:error]
+
+    ActiveRecord::Base.transaction do
+      # 基本情報の更新
+      if update(
+        scientific_name: wiki_data[:scientific_name],
+        taxonomic_hierarchy: wiki_data[:taxonomic_hierarchy],
+        subclassifications: wiki_data[:subclassifications]
+      )
+        # シノニムの更新
+        synonyms.destroy_all
+        if wiki_data[:synonyms]
+          wiki_data[:synonyms].each do |synonym|
+            synonyms.create!(
+              name: synonym[:name],
+              name_type: synonym[:type]
+            )
+          end
+        end
+        true
+      else
+        false
+      end
+    end
   end
 end 

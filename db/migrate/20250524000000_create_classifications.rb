@@ -2,8 +2,8 @@ class CreateClassifications < ActiveRecord::Migration[8.0]
   def change
     create_table :classifications do |t|
       # 基本情報
-      t.string :primary_name, null: false, comment: '主要な分類名（日本語）'
-      t.string :primary_scientific_name, null: false, comment: '主要な学名'
+      t.string :name, null: false, comment: '主要な分類名（日本語）'
+      t.string :scientific_name, null: false, comment: '主要な学名'
 
       # YAMLファイル
       t.text :phylogenetic_tree_file, comment: '系統樹のYAMLデータ'
@@ -17,7 +17,7 @@ class CreateClassifications < ActiveRecord::Migration[8.0]
     end
 
     # インデックス
-    add_index :classifications, :primary_name, unique: true, comment: '主要な分類名の一意性を保証'
-    add_index :classifications, :primary_scientific_name, comment: '主要な学名での検索を高速化'
+    add_index :classifications, :name, unique: true, comment: '主要な分類名の一意性を保証'
+    add_index :classifications, :scientific_name, comment: '主要な学名での検索を高速化'
   end
 end 
