@@ -276,10 +276,6 @@ GEM
       rubocop-rails (>= 2.30)
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
-    solid_cache (1.0.7)
-      activejob (>= 7.2)
-      activerecord (>= 7.2)
-      railties (>= 7.2)
     sprockets (4.2.2)
       concurrent-ruby (~> 1.0)
       logger
@@ -352,7 +348,6 @@ DEPENDENCIES
   rack-cors
   rails (~> 8.0.2)
   rubocop-rails-omakase
-  solid_cache
   sprockets-rails
   sqlite3
   thruster
