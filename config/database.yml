@@ -16,6 +16,3 @@ test:
 production:
   <<: *default
   database: blackbuck-db_production
-  cable:
-    adapter: postgresql
-    url: <%= ENV['DATABASE_URL'] %>
