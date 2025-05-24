@@ -10,6 +10,7 @@ module BlackbuckBackend
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.0
+    config.assets.enabled = true
 
     config.frontend_url = ENV['FRONTEND_URL']
 

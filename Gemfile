@@ -39,6 +39,8 @@ gem 'httparty'
 
 gem 'json'
 
+gem 'sprockets-rails'
+
 gem 'anthropic'
 
 group :development, :test do
