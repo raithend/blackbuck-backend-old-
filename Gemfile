@@ -37,6 +37,9 @@ gem "rack-cors"
 
 gem 'httparty'
 
+gem 'json'
+
+gem 'anthropic'
 
 group :development, :test do
   gem 'annotate'
