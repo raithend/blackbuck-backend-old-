@@ -29,7 +29,7 @@ module Api
               'anthropic-version' => '2023-06-01'
             },
             body: {
-              model: 'claude-sonnet-4-20250514',
+              model: 'claude-opus-4-20250514',
               max_tokens: 1000,
               messages: [
                 {
