@@ -75,7 +75,7 @@ GEM
     annotate (2.6.5)
       activerecord (>= 2.3.0)
       rake (>= 0.8.7)
-    anthropic (1.1.0)
+    anthropic (1.4.0)
       connection_pool
     ast (2.4.3)
     base64 (0.2.0)
